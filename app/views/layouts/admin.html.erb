@@ -1,0 +1,224 @@
+<%# app/views/layouts/admin.html.erb %>
+<%# Layout HTML dédié à l'interface d'administration d'EventFreeka %>
+<%# Ce layout est utilisé par tous les controllers Admin:: (défini dans Admin::BaseController) %>
+<%# Il est distinct du layout application.html.erb (site public) pour une UX dédiée %>
+
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <%# Encodage des caractères : UTF-8 pour le support du français et des emojis %>
+    <meta charset="UTF-8">
+
+    <%# Viewport pour le responsive design (adaptation mobile/tablette/desktop) %>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <%# Titre de l'onglet navigateur : utilise le content_for :title des vues, sinon titre par défaut %>
+    <title><%= content_for?(:title) ? yield(:title) : "Admin — EventFreeka" %></title>
+
+    <%# CSRF token : protection contre les attaques Cross-Site Request Forgery %>
+    <%= csrf_meta_tags %>
+
+    <%# Indique au navigateur comment gérer l'encodage des réponses %>
+    <%= csp_meta_tag %>
+
+    <%# Inclusion de Bootstrap 5 via CDN pour les styles CSS (grille, composants) %>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN"
+          crossorigin="anonymous">
+
+    <%# Styles CSS personnalisés spécifiques au dashboard admin %>
+    <style>
+      /* Couleur de fond légèrement grisée pour distinguer l'admin du site public */
+      body { background-color: #f4f6f9; }
+
+      /* Sidebar de navigation : fond sombre, largeur fixe, toute la hauteur de l'écran */
+      .admin-sidebar {
+        width: 260px;           /* Largeur fixe de la barre latérale */
+        min-height: 100vh;      /* Hauteur minimum = hauteur de la fenêtre */
+        background: #1e2a3a;    /* Fond bleu marine foncé */
+        color: #adb5bd;         /* Couleur de texte gris clair */
+        position: fixed;        /* Fixe la sidebar même lors du scroll */
+        left: 0;                /* Collée à gauche de l'écran */
+        top: 0;                 /* Depuis le haut de l'écran */
+        overflow-y: auto;       /* Scroll vertical si le menu déborde */
+        z-index: 100;           /* Au-dessus du contenu principal */
+      }
+
+      /* Logo/Titre dans la sidebar */
+      .admin-sidebar .sidebar-brand {
+        color: white;           /* Blanc pour contraste sur fond sombre */
+        font-size: 1.25rem;     /* Taille légèrement plus grande pour le logo */
+        font-weight: 700;       /* Gras pour marquer l'importance */
+        padding: 1.5rem 1rem;   /* Espacement interne autour du logo */
+        border-bottom: 1px solid #2d3a4a; /* Ligne séparatrice sous le logo */
+        display: block;         /* Affichage en bloc pour occuper toute la largeur */
+        text-decoration: none;  /* Pas de soulignement sur le lien */
+      }
+
+      /* Liens du menu de navigation de la sidebar */
+      .admin-sidebar .nav-link {
+        color: #adb5bd;         /* Gris clair par défaut */
+        padding: 0.65rem 1rem;  /* Espacement interne pour faciliter le clic */
+        border-radius: 6px;     /* Coins arrondis pour l'effet de survol */
+        margin: 2px 8px;        /* Légère marge pour éviter de coller les bords */
+        transition: all 0.2s;   /* Transition douce sur le survol */
+      }
+
+      /* Effet de survol sur les liens du menu */
+      .admin-sidebar .nav-link:hover {
+        color: white;           /* Texte blanc au survol */
+        background: #2d3a4a;    /* Fond légèrement plus clair au survol */
+      }
+
+      /* Style du lien actif (page courante) dans le menu */
+      .admin-sidebar .nav-link.active {
+        color: white;           /* Texte blanc pour le lien actif */
+        background: #0d6efd;    /* Fond bleu Bootstrap pour l'item actif */
+      }
+
+      /* Conteneur de contenu principal : décalé à droite pour laisser place à la sidebar */
+      .admin-content {
+        margin-left: 260px;     /* Décalage identique à la largeur de la sidebar */
+        padding: 2rem;          /* Espacement intérieur du contenu */
+        min-height: 100vh;      /* Hauteur minimum pour éviter le contenu trop court */
+      }
+
+      /* Barre de navigation supérieure dans le contenu principal */
+      .admin-topbar {
+        background: white;      /* Fond blanc pour contraster avec le fond gris de body */
+        border-bottom: 1px solid #dee2e6; /* Ligne de séparation en bas */
+        padding: 0.75rem 1.5rem; /* Espacement interne de la topbar */
+        margin: -2rem -2rem 2rem -2rem; /* Déborde sur les bords du contenu pour pleine largeur */
+      }
+    </style>
+
+    <%# Espace pour les styles CSS additionnels spécifiques à certaines vues admin %>
+    <%= yield :head %>
+  </head>
+
+  <body>
+    <%# ─── SIDEBAR DE NAVIGATION ─────────────────────────────────────────── %>
+    <%# Barre latérale gauche : logo, menu de navigation, informations admin %>
+    <nav class="admin-sidebar d-flex flex-column">
+
+      <%# Logo / Titre de l'espace admin %>
+      <a class="sidebar-brand" href="<%= admin_root_path %>">
+        🛠️ EventFreeka Admin
+      </a>
+
+      <%# Menu de navigation principal de la sidebar %>
+      <ul class="nav flex-column p-2 flex-grow-1">
+
+        <%# Lien 1 : Tableau de bord (page d'accueil admin) %>
+        <li class="nav-item">
+          <%= link_to admin_root_path,
+              class: "nav-link #{'active' if current_page?(admin_root_path)}" do %>
+            <%# Icône + label du lien %>
+            📊 Tableau de bord
+          <% end %>
+        </li>
+
+        <%# Lien 2 : Gestion des utilisateurs %>
+        <li class="nav-item">
+          <%= link_to admin_users_path,
+              class: "nav-link #{'active' if request.path.start_with?('/admin/users')}" do %>
+            👥 Utilisateurs
+          <% end %>
+        </li>
+
+        <%# Lien 3 : Validation des événements soumis %>
+        <li class="nav-item">
+          <%= link_to admin_event_submissions_path,
+              class: "nav-link #{'active' if request.path.start_with?('/admin/event_submissions')}" do %>
+            <%# Badge rouge indiquant le nombre d'événements en attente %>
+            ⏳ Soumissions
+            <% pending_count = Event.pending.count %>
+            <% if pending_count > 0 %>
+              <span class="badge bg-danger ms-1"><%= pending_count %></span>
+            <% end %>
+          <% end %>
+        </li>
+
+        <%# Lien 4 : Gestion complète des événements %>
+        <li class="nav-item">
+          <%= link_to admin_events_path,
+              class: "nav-link #{'active' if request.path.start_with?('/admin/events')}" do %>
+            📅 Événements
+          <% end %>
+        </li>
+
+        <%# Séparateur visuel entre le menu admin et les liens de bas de sidebar %>
+        <li class="nav-item mt-auto">
+          <hr class="border-secondary my-2">
+        </li>
+
+        <%# Lien vers le site public (ouvre dans un nouvel onglet) %>
+        <li class="nav-item">
+          <%= link_to root_path, class: "nav-link", target: "_blank" do %>
+            🌐 Voir le site public
+          <% end %>
+        </li>
+
+        <%# Lien de déconnexion Devise %>
+        <li class="nav-item">
+          <%= link_to destroy_user_session_path,
+              data: { turbo_method: :delete },
+              class: "nav-link text-danger" do %>
+            🚪 Déconnexion
+          <% end %>
+        </li>
+      </ul>
+    </nav>
+
+    <%# ─── ZONE DE CONTENU PRINCIPAL ──────────────────────────────────────── %>
+    <%# Tout le contenu des vues admin s'affiche dans cette zone %>
+    <main class="admin-content">
+
+      <%# Barre supérieure : fil d'Ariane et nom de l'admin connecté %>
+      <div class="admin-topbar d-flex justify-content-between align-items-center">
+        <%# Message de bienvenue avec le nom de l'administrateur connecté %>
+        <span class="text-muted small">
+          Connecté en tant que <strong><%= current_user.full_name %></strong>
+        </span>
+        <%# Date et heure actuelles pour situer l'admin dans le temps %>
+        <span class="text-muted small">
+          <%= Time.now.strftime("%d/%m/%Y à %H:%M") %>
+        </span>
+      </div>
+
+      <%# Messages flash : notification de succès (notice) %>
+      <% if notice %>
+        <%# Alerte verte avec bouton de fermeture pour les confirmations %>
+        <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+          <%# Texte du message flash de succès %>
+          <%= notice %>
+          <%# Bouton de fermeture de l'alerte (JavaScript Bootstrap) %>
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      <% end %>
+
+      <%# Messages flash : alerte d'erreur ou d'avertissement %>
+      <% if alert %>
+        <%# Alerte rouge pour les messages d'erreur ou d'accès refusé %>
+        <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+          <%# Texte du message flash d'erreur %>
+          <%= alert %>
+          <%# Bouton de fermeture de l'alerte %>
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      <% end %>
+
+      <%# Emplacement principal : le contenu de chaque vue est injecté ici %>
+      <%= yield %>
+    </main>
+
+    <%# Script JavaScript de Bootstrap 5 (requis pour les alertes, modals, dropdowns) %>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL"
+            crossorigin="anonymous"></script>
+
+    <%# Espace pour les scripts JavaScript spécifiques à certaines vues admin %>
+    <%= yield :scripts %>
+  </body>
+</html>

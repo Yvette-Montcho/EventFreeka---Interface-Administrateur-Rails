@@ -1,0 +1,67 @@
+<%# app/views/event_mailer/event_validated.html.erb %>
+<%# Template HTML de l'e-mail envoyé quand un événement est validé par l'admin %>
+<%# Les variables @event et @user sont définies dans EventMailer#event_validated %>
+
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <%# Encodage UTF-8 pour supporter les caractères accentués (français) %>
+    <meta charset="UTF-8">
+
+    <%# Style inline : requis pour les e-mails car les clients mail ignorent les CSS externes %>
+    <style>
+      /* Style de base du corps de l'e-mail */
+      body { font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: auto; }
+      /* Bandeau vert en haut signalant une bonne nouvelle */
+      .header { background-color: #28a745; color: white; padding: 20px; text-align: center; }
+      /* Zone de contenu principal avec padding confortable */
+      .content { padding: 30px 20px; }
+      /* Bouton d'action vert pour voir l'événement en ligne */
+      .btn { background: #28a745; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block; }
+      /* Pied de page discret avec le nom de la plateforme */
+      .footer { background: #f8f9fa; padding: 15px; text-align: center; color: #888; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <%# Bandeau d'en-tête avec le message principal de validation %>
+    <div class="header">
+      <h1>🎉 Événement validé !</h1>
+    </div>
+
+    <%# Corps principal de l'e-mail %>
+    <div class="content">
+      <%# Salutation personnalisée avec le prénom de l'utilisateur %>
+      <p>Bonjour <strong><%= @user.first_name %></strong>,</p>
+
+      <%# Message principal annonçant la bonne nouvelle %>
+      <p>
+        Nous avons le plaisir de vous informer que votre événement
+        <%# Affiche le titre de l'événement en gras %>
+        <strong>"<%= @event.title %>"</strong>
+        a été <strong>validé</strong> par notre équipe administrative.
+      </p>
+
+      <%# Informations de base sur l'événement %>
+      <p>
+        <%# Date et lieu de l'événement pour rappel %>
+        Il aura lieu le <strong><%= @event.date.strftime("%d/%m/%Y") %></strong>
+        à <strong><%= @event.location %></strong>.
+      </p>
+
+      <%# Message d'encouragement %>
+      <p>Votre événement est maintenant visible par tous les utilisateurs d'EventFreeka. Bonne chance !</p>
+
+      <%# Bouton de lien vers la page de l'événement sur le site %>
+      <p style="text-align: center; margin: 30px 0;">
+        <a href="<%= @event_url %>" class="btn">Voir mon événement en ligne</a>
+      </p>
+    </div>
+
+    <%# Pied de page avec signature de la plateforme %>
+    <div class="footer">
+      <p>Cordialement,<br>L'équipe EventFreeka</p>
+      <%# Message légal standard pour les e-mails automatiques %>
+      <p>Cet e-mail a été envoyé automatiquement, merci de ne pas y répondre.</p>
+    </div>
+  </body>
+</html>

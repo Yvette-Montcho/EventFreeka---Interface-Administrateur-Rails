@@ -1,0 +1,97 @@
+<%# app/views/admin/users/edit.html.erb %>
+<%# Formulaire de modification d'un utilisateur dans le dashboard admin %>
+<%# Permet à l'admin de changer le prénom, le nom, l'e-mail et le statut admin %>
+
+<%# Titre de l'onglet navigateur %>
+<% content_for :title, "Modifier #{@user.full_name} — Admin EventFreeka" %>
+
+<%# Barre de navigation (breadcrumb) pour situer l'admin dans l'arborescence %>
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb">
+    <%# Lien vers la liste des utilisateurs %>
+    <li class="breadcrumb-item"><%= link_to "Utilisateurs", admin_users_path %></li>
+    <%# Lien vers la fiche de l'utilisateur en cours de modification %>
+    <li class="breadcrumb-item"><%= link_to @user.full_name, admin_user_path(@user) %></li>
+    <%# Page courante (non cliquable) %>
+    <li class="breadcrumb-item active">Modifier</li>
+  </ol>
+</nav>
+
+<%# Carte centrale contenant le formulaire de modification %>
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <%# En-tête de la carte avec le titre %>
+      <div class="card-header bg-white fw-semibold">
+        ✏️ Modifier l'utilisateur : <%= @user.full_name %>
+      </div>
+
+      <div class="card-body">
+        <%# Bloc d'affichage des erreurs de validation (si la mise à jour échoue) %>
+        <% if @user.errors.any? %>
+          <div class="alert alert-danger">
+            <%# Titre de l'encadré d'erreur avec le nombre d'erreurs détectées %>
+            <strong><%= pluralize(@user.errors.count, "erreur") %> :</strong>
+            <%# Liste de toutes les erreurs de validation retournées par le modèle %>
+            <ul class="mb-0 mt-2">
+              <% @user.errors.full_messages.each do |msg| %>
+                <li><%= msg %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <%# Formulaire Rails pointant vers la route PATCH /admin/users/:id %>
+        <%# url: force la destination (nécessaire dans le namespace admin) %>
+        <%= form_with model: @user, url: admin_user_path(@user), method: :patch do |f| %>
+
+          <%# Groupe de champs : prénom et nom sur la même ligne %>
+          <div class="row g-3 mb-3">
+            <%# Champ prénom %>
+            <div class="col-md-6">
+              <%= f.label :first_name, "Prénom", class: "form-label fw-semibold" %>
+              <%# Champ texte pré-rempli avec la valeur actuelle de l'utilisateur %>
+              <%= f.text_field :first_name, class: "form-control", placeholder: "Prénom" %>
+            </div>
+
+            <%# Champ nom de famille %>
+            <div class="col-md-6">
+              <%= f.label :last_name, "Nom", class: "form-label fw-semibold" %>
+              <%# Champ texte pré-rempli avec la valeur actuelle %>
+              <%= f.text_field :last_name, class: "form-control", placeholder: "Nom" %>
+            </div>
+          </div>
+
+          <%# Groupe : adresse e-mail %>
+          <div class="mb-3">
+            <%= f.label :email, "Adresse e-mail", class: "form-label fw-semibold" %>
+            <%# Champ e-mail avec type "email" pour la validation navigateur %>
+            <%= f.email_field :email, class: "form-control", placeholder: "exemple@email.com" %>
+          </div>
+
+          <%# Groupe : case à cocher pour le statut administrateur %>
+          <div class="mb-4">
+            <%# Checkbox Bootstrap : checked si l'utilisateur est déjà admin %>
+            <div class="form-check form-switch">
+              <%= f.check_box :is_admin, class: "form-check-input", id: "is_admin_toggle" %>
+              <%= f.label :is_admin, "Accorder les droits administrateur", class: "form-check-label fw-semibold" %>
+            </div>
+            <%# Avertissement : l'admin doit être conscient de l'impact de cette action %>
+            <small class="text-muted">
+              ⚠️ Attention : accorder les droits admin donne un accès complet au dashboard.
+            </small>
+          </div>
+
+          <%# Boutons d'action du formulaire %>
+          <div class="d-flex gap-2">
+            <%# Bouton de soumission : enregistre les modifications %>
+            <%= f.submit "Enregistrer les modifications", class: "btn btn-primary" %>
+
+            <%# Bouton d'annulation : retourne à la fiche de l'utilisateur sans sauvegarder %>
+            <%= link_to "Annuler", admin_user_path(@user), class: "btn btn-outline-secondary" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,137 @@
+<%# app/views/admin/users/show.html.erb %>
+<%# Page de détail d'un utilisateur dans le dashboard administrateur %>
+<%# Affiche toutes les informations du compte et les événements créés par l'utilisateur %>
+
+<%# Titre de l'onglet navigateur avec le nom de l'utilisateur %>
+<% content_for :title, "#{@user.full_name} — Admin EventFreeka" %>
+
+<%# Barre de navigation (breadcrumb) pour faciliter la navigation dans l'admin %>
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb">
+    <%# Lien retour vers la liste des utilisateurs %>
+    <li class="breadcrumb-item"><%= link_to "Utilisateurs", admin_users_path %></li>
+    <%# Page courante (non cliquable) %>
+    <li class="breadcrumb-item active"><%= @user.full_name %></li>
+  </ol>
+</nav>
+
+<%# Ligne principale : infos utilisateur (gauche) + liste de ses événements (droite) %>
+<div class="row g-4">
+
+  <%# Colonne gauche : carte de profil de l'utilisateur %>
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <%# En-tête de la carte avec le nom de l'utilisateur %>
+      <div class="card-header bg-white fw-semibold">
+        Profil de l'utilisateur
+      </div>
+      <div class="card-body">
+        <%# Avatar généré automatiquement avec les initiales de l'utilisateur %>
+        <div class="text-center mb-3">
+          <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center"
+               style="width: 80px; height: 80px; font-size: 2rem;">
+            <%# Affiche la première lettre du prénom comme avatar textuel %>
+            <%= @user.first_name[0].upcase %>
+          </div>
+        </div>
+
+        <%# Tableau d'informations sur l'utilisateur %>
+        <dl class="row mb-0">
+          <%# Ligne : prénom de l'utilisateur %>
+          <dt class="col-sm-5 text-muted">Prénom</dt>
+          <dd class="col-sm-7"><%= @user.first_name %></dd>
+
+          <%# Ligne : nom de famille de l'utilisateur %>
+          <dt class="col-sm-5 text-muted">Nom</dt>
+          <dd class="col-sm-7"><%= @user.last_name %></dd>
+
+          <%# Ligne : adresse e-mail %>
+          <dt class="col-sm-5 text-muted">E-mail</dt>
+          <dd class="col-sm-7"><%= @user.email %></dd>
+
+          <%# Ligne : statut admin ou non %>
+          <dt class="col-sm-5 text-muted">Statut</dt>
+          <dd class="col-sm-7">
+            <% if @user.admin? %>
+              <span class="badge bg-success">⭐ Administrateur</span>
+            <% else %>
+              <span class="badge bg-secondary">Utilisateur</span>
+            <% end %>
+          </dd>
+
+          <%# Ligne : date d'inscription de l'utilisateur %>
+          <dt class="col-sm-5 text-muted">Inscrit le</dt>
+          <dd class="col-sm-7"><%= @user.created_at.strftime("%d/%m/%Y") %></dd>
+
+          <%# Ligne : nombre total d'événements créés par cet utilisateur %>
+          <dt class="col-sm-5 text-muted">Événements</dt>
+          <dd class="col-sm-7"><%= @user.events.count %></dd>
+        </dl>
+      </div>
+
+      <%# Pied de carte : boutons d'action pour modifier ou supprimer l'utilisateur %>
+      <div class="card-footer bg-white d-flex gap-2">
+        <%# Bouton de modification redirige vers le formulaire d'édition %>
+        <%= link_to "✏️ Modifier", edit_admin_user_path(@user), class: "btn btn-warning btn-sm" %>
+
+        <%# Bouton de suppression avec confirmation native du navigateur %>
+        <%= link_to "🗑️ Supprimer", admin_user_path(@user),
+            data: { turbo_method: :delete, turbo_confirm: "Êtes-vous sûr de vouloir supprimer #{@user.full_name} ?" },
+            class: "btn btn-danger btn-sm" %>
+      </div>
+    </div>
+  </div>
+
+  <%# Colonne droite : liste des événements de cet utilisateur %>
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <%# En-tête avec le nombre d'événements %>
+      <div class="card-header bg-white fw-semibold">
+        📅 Événements créés (<%= @events.count %>)
+      </div>
+      <div class="card-body p-0">
+        <%# Affichage conditionnel : message si l'utilisateur n'a pas encore créé d'événement %>
+        <% if @events.empty? %>
+          <%# Message d'état vide avec icône et texte explicatif %>
+          <div class="text-center py-5 text-muted">
+            <div class="fs-1">📭</div>
+            <p>Cet utilisateur n'a pas encore créé d'événement.</p>
+          </div>
+        <% else %>
+          <%# Tableau des événements de l'utilisateur %>
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Titre</th>   <%# Titre de l'événement %>
+                <th>Date</th>    <%# Date de l'événement %>
+                <th>Statut</th>  <%# Statut de validation %>
+                <th>Action</th>  <%# Lien vers la gestion de l'événement %>
+              </tr>
+            </thead>
+            <tbody>
+              <%# Itère sur tous les événements de cet utilisateur %>
+              <% @events.each do |event| %>
+                <tr>
+                  <%# Titre de l'événement %>
+                  <td><%= event.title %></td>
+                  <%# Date de l'événement formatée %>
+                  <td class="small text-muted"><%= event.date&.strftime("%d/%m/%Y") %></td>
+                  <%# Badge coloré avec le statut de validation %>
+                  <td>
+                    <span class="badge bg-<%= event.status_badge_class %>">
+                      <%= event.status %>
+                    </span>
+                  </td>
+                  <%# Lien vers la fiche admin de l'événement %>
+                  <td>
+                    <%= link_to "Voir", admin_event_path(event), class: "btn btn-sm btn-outline-primary" %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

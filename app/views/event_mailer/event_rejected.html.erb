@@ -1,0 +1,76 @@
+<%# app/views/event_mailer/event_rejected.html.erb %>
+<%# Template HTML de l'e-mail envoyé quand un événement est refusé par l'admin %>
+<%# Les variables @event et @user sont définies dans EventMailer#event_rejected %>
+
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <%# Encodage UTF-8 pour supporter les caractères accentués %>
+    <meta charset="UTF-8">
+
+    <%# Style inline requis pour la compatibilité avec les clients de messagerie %>
+    <style>
+      /* Style de base du corps de l'e-mail */
+      body { font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: auto; }
+      /* Bandeau rouge signalant un refus %>
+      .header { background-color: #dc3545; color: white; padding: 20px; text-align: center; }
+      /* Zone de contenu avec espacement confortable */
+      .content { padding: 30px 20px; }
+      /* Encadré d'information avec fond clair */
+      .info-box { background: #f8d7da; border-left: 4px solid #dc3545; padding: 15px; margin: 20px 0; border-radius: 4px; }
+      /* Bouton gris pour soumettre un nouvel événement */
+      .btn { background: #6c757d; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block; }
+      /* Pied de page discret */
+      .footer { background: #f8f9fa; padding: 15px; text-align: center; color: #888; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <%# Bandeau d'en-tête rouge pour indiquer le refus de l'événement %>
+    <div class="header">
+      <h1>❌ Événement non validé</h1>
+    </div>
+
+    <%# Corps principal de l'e-mail %>
+    <div class="content">
+      <%# Salutation personnalisée avec le prénom de l'utilisateur %>
+      <p>Bonjour <strong><%= @user.first_name %></strong>,</p>
+
+      <%# Message principal annonçant le refus de l'événement %>
+      <p>
+        Nous avons examiné votre événement
+        <%# Titre de l'événement refusé en gras %>
+        <strong>"<%= @event.title %>"</strong>
+        et nous ne sommes malheureusement pas en mesure de le valider pour le moment.
+      </p>
+
+      <%# Encadré d'information avec les prochaines étapes possibles %>
+      <div class="info-box">
+        <%# Conseils à l'utilisateur pour améliorer son événement %>
+        <p><strong>Que faire maintenant ?</strong></p>
+        <ul>
+          <%# Suggestion 1 : vérifier les informations de l'événement %>
+          <li>Vérifiez que toutes les informations de votre événement sont complètes et exactes.</li>
+          <%# Suggestion 2 : s'assurer que la description est suffisamment détaillée %>
+          <li>Assurez-vous que la description est suffisamment détaillée (minimum 20 caractères).</li>
+          <%# Suggestion 3 : contacter l'équipe pour plus d'informations %>
+          <li>N'hésitez pas à nous contacter si vous avez des questions.</li>
+        </ul>
+      </div>
+
+      <%# Encouragement à soumettre un nouvel événement ou à modifier celui-ci %>
+      <p>Vous pouvez modifier votre événement et le soumettre à nouveau sur notre plateforme.</p>
+
+      <%# Bouton de retour vers la plateforme %>
+      <p style="text-align: center; margin: 30px 0;">
+        <a href="<%= new_event_url %>" class="btn">Soumettre un nouvel événement</a>
+      </p>
+    </div>
+
+    <%# Pied de page avec signature de l'équipe %>
+    <div class="footer">
+      <p>Cordialement,<br>L'équipe EventFreeka</p>
+      <%# Mention légale pour les e-mails automatiques %>
+      <p>Cet e-mail a été envoyé automatiquement, merci de ne pas y répondre.</p>
+    </div>
+  </body>
+</html>

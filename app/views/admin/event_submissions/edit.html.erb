@@ -1,0 +1,106 @@
+<%# app/views/admin/event_submissions/edit.html.erb %>
+<%# Formulaire de décision de validation ou de refus d'un événement soumis %>
+<%# L'admin valide ou refuse l'événement ; un e-mail est automatiquement envoyé %>
+
+<%# Titre de l'onglet navigateur %>
+<% content_for :title, "Décision — #{@event.title} — Admin EventFreeka" %>
+
+<%# Barre de navigation (breadcrumb) %>
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><%= link_to "Soumissions", admin_event_submissions_path %></li>
+    <li class="breadcrumb-item"><%= link_to @event.title, admin_event_submission_path(@event) %></li>
+    <li class="breadcrumb-item active">Décision</li>
+  </ol>
+</nav>
+
+<%# Carte centrée contenant le formulaire de décision %>
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+
+    <%# Récapitulatif compact de l'événement avant de prendre la décision %>
+    <div class="card border-0 shadow-sm mb-4 bg-light">
+      <div class="card-body">
+        <%# Titre de l'événement en grand pour rappel %>
+        <h4 class="fw-bold mb-1"><%= @event.title %></h4>
+        <%# Date et lieu de l'événement %>
+        <p class="text-muted mb-2">
+          📅 <%= @event.date&.strftime("%d/%m/%Y") %> &nbsp;|&nbsp;
+          📍 <%= @event.location %> &nbsp;|&nbsp;
+          <%# Nom de l'utilisateur qui a soumis l'événement %>
+          👤 <%= @event.user.full_name %>
+        </p>
+        <%# Extrait de la description (premiers 200 caractères) avec troncature %>
+        <p class="text-muted small mb-0">
+          <%= truncate(@event.description, length: 200) %>
+        </p>
+      </div>
+    </div>
+
+    <%# Carte principale avec le formulaire de décision %>
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">
+        ⚖️ Prendre une décision
+      </div>
+
+      <div class="card-body">
+        <%# Texte d'explication du processus de validation %>
+        <p class="text-muted mb-4">
+          Choisissez si vous souhaitez <strong>valider</strong> ou <strong>refuser</strong>
+          cet événement. Une notification par e-mail sera automatiquement envoyée à
+          <strong><%= @event.user.email %></strong>.
+        </p>
+
+        <%# Formulaire PATCH envoyé vers EventSubmissionsController#update %>
+        <%= form_with model: @event, url: admin_event_submission_path(@event), method: :patch do |f| %>
+
+          <%# Option 1 : valider l'événement (radio button "true") %>
+          <div class="card border-success mb-3 p-3">
+            <div class="form-check">
+              <%# Radio button avec valeur "true" = événement accepté %>
+              <%= f.radio_button :validated, "true", class: "form-check-input",
+                  id: "validate_yes", checked: @event.validated? %>
+              <%# Label du radio button avec description de l'action %>
+              <label class="form-check-label fw-semibold text-success" for="validate_yes">
+                ✅ Valider l'événement
+              </label>
+              <%# Description de ce que cela implique pour l'utilisateur %>
+              <p class="text-muted small mb-0 mt-1">
+                L'événement sera publié sur le site et visible par tous les utilisateurs.
+                Un e-mail de confirmation sera envoyé au créateur.
+              </p>
+            </div>
+          </div>
+
+          <%# Option 2 : refuser l'événement (radio button "false") %>
+          <div class="card border-danger mb-4 p-3">
+            <div class="form-check">
+              <%# Radio button avec valeur "false" = événement refusé %>
+              <%= f.radio_button :validated, "false", class: "form-check-input",
+                  id: "validate_no", checked: !@event.validated? && @event.reviewed? %>
+              <%# Label du radio button avec description de l'action %>
+              <label class="form-check-label fw-semibold text-danger" for="validate_no">
+                ❌ Refuser l'événement
+              </label>
+              <%# Description des conséquences du refus %>
+              <p class="text-muted small mb-0 mt-1">
+                L'événement ne sera pas publié. Un e-mail de notification sera envoyé
+                au créateur pour l'informer du refus.
+              </p>
+            </div>
+          </div>
+
+          <%# Boutons d'action du formulaire %>
+          <div class="d-flex gap-2">
+            <%# Bouton de soumission : enregistre la décision et déclenche l'envoi de l'e-mail %>
+            <%= f.submit "Confirmer la décision", class: "btn btn-primary" %>
+
+            <%# Bouton d'annulation : retourne à la page de détail sans sauvegarder %>
+            <%= link_to "Annuler", admin_event_submission_path(@event),
+                class: "btn btn-outline-secondary" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

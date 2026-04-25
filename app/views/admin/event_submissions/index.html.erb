@@ -1,0 +1,139 @@
+<%# app/views/admin/event_submissions/index.html.erb %>
+<%# File de validation des événements soumis par les utilisateurs %>
+<%# L'admin voit ici tous les événements en attente de traitement %>
+
+<%# Titre de l'onglet du navigateur %>
+<% content_for :title, "Validation des événements — Admin EventFreeka" %>
+
+<%# En-tête de la page avec compteur d'événements en attente %>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h2">⏳ Validation des événements</h1>
+  <%# Badge rouge avec le nombre d'événements encore à traiter %>
+  <span class="badge bg-warning text-dark fs-6">
+    <%= @pending_events.count %> en attente
+  </span>
+</div>
+
+<%# ═══════════════════════════════════════════════════════════════════════════ %>
+<%# SECTION 1 : Événements en attente de validation %>
+<%# ═══════════════════════════════════════════════════════════════════════════ %>
+<div class="card border-0 shadow-sm mb-5">
+  <%# En-tête de la section avec badge dynamique %>
+  <div class="card-header bg-warning bg-opacity-10 border-warning-subtle fw-semibold">
+    📋 Événements en attente de validation
+  </div>
+
+  <div class="card-body p-0">
+    <%# Affiche un message si aucun événement n'est en attente %>
+    <% if @pending_events.empty? %>
+      <div class="text-center py-5 text-muted">
+        <%# Icône et message de félicitation quand la file est vide %>
+        <div class="fs-1">🎉</div>
+        <p class="mt-2">Aucun événement en attente. Tout est traité !</p>
+      </div>
+    <% else %>
+      <%# Tableau des événements en attente %>
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Titre</th>       <%# Titre de l'événement %>
+            <th>Créateur</th>    <%# Utilisateur ayant soumis l'événement %>
+            <th>Date événement</th> <%# Date de déroulement de l'événement %>
+            <th>Lieu</th>        <%# Localisation de l'événement %>
+            <th>Soumis le</th>   <%# Date de soumission de l'événement %>
+            <th>Actions</th>     <%# Boutons Voir / Valider %>
+          </tr>
+        </thead>
+        <tbody>
+          <%# Itère sur tous les événements en attente (scope :pending) %>
+          <% @pending_events.each do |event| %>
+            <tr>
+              <%# Titre de l'événement %>
+              <td class="fw-semibold"><%= event.title %></td>
+
+              <%# Nom complet du créateur de l'événement %>
+              <td><%= event.user.full_name %></td>
+
+              <%# Date de l'événement formatée en français %>
+              <td class="small"><%= event.date&.strftime("%d/%m/%Y") %></td>
+
+              <%# Lieu de l'événement %>
+              <td class="small"><%= event.location %></td>
+
+              <%# Date à laquelle l'événement a été soumis (created_at) %>
+              <td class="small text-muted"><%= event.created_at.strftime("%d/%m/%Y") %></td>
+
+              <%# Boutons d'action : lire l'événement et accéder au formulaire de validation %>
+              <td>
+                <div class="btn-group btn-group-sm">
+                  <%# Bouton "Voir" : affiche les détails complets de l'événement %>
+                  <%= link_to "👁️ Voir", admin_event_submission_path(event),
+                      class: "btn btn-outline-primary" %>
+
+                  <%# Bouton "Traiter" : accède au formulaire de validation/refus %>
+                  <%= link_to "⚖️ Traiter", edit_admin_event_submission_path(event),
+                      class: "btn btn-warning" %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </div>
+</div>
+
+<%# ═══════════════════════════════════════════════════════════════════════════ %>
+<%# SECTION 2 : Historique des 10 derniers événements traités %>
+<%# ═══════════════════════════════════════════════════════════════════════════ %>
+<div class="card border-0 shadow-sm">
+  <%# En-tête de la section historique %>
+  <div class="card-header bg-white fw-semibold">
+    📚 Historique des décisions récentes
+  </div>
+  <div class="card-body p-0">
+    <% if @reviewed_events.empty? %>
+      <%# Message si aucun événement n'a encore été traité %>
+      <div class="text-center py-4 text-muted">
+        <p>Aucun événement traité pour le moment.</p>
+      </div>
+    <% else %>
+      <%# Tableau des événements déjà traités (validés ou refusés) %>
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Titre</th>     <%# Titre de l'événement %>
+            <th>Créateur</th>  <%# Auteur de l'événement %>
+            <th>Décision</th>  <%# Statut : validé ou refusé %>
+            <th>Traité le</th> <%# Date de la décision %>
+            <th>Action</th>    <%# Lien pour voir l'événement %>
+          </tr>
+        </thead>
+        <tbody>
+          <%# Itère sur les 10 derniers événements déjà traités %>
+          <% @reviewed_events.each do |event| %>
+            <tr>
+              <%# Titre de l'événement %>
+              <td><%= event.title %></td>
+              <%# Nom du créateur %>
+              <td><%= event.user.full_name %></td>
+              <%# Badge coloré selon la décision prise %>
+              <td>
+                <span class="badge bg-<%= event.status_badge_class %>">
+                  <%= event.status %>
+                </span>
+              </td>
+              <%# Date de la dernière modification (= date de la décision) %>
+              <td class="small text-muted"><%= event.updated_at.strftime("%d/%m/%Y") %></td>
+              <%# Lien pour consulter les détails de l'événement %>
+              <td>
+                <%= link_to "Voir", admin_event_submission_path(event),
+                    class: "btn btn-sm btn-outline-secondary" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </div>
+</div>

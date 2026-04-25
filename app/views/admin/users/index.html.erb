@@ -1,0 +1,94 @@
+<%# app/views/admin/users/index.html.erb %>
+<%# Page de liste de tous les utilisateurs dans le dashboard administrateur %>
+<%# Permet à l'admin de voir, accéder et gérer tous les comptes utilisateurs %>
+
+<%# Titre de l'onglet navigateur %>
+<% content_for :title, "Gestion des utilisateurs — Admin EventFreeka" %>
+
+<%# En-tête de la page avec titre et compteur d'utilisateurs %>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <%# Titre de la section %>
+  <h1 class="h2">👥 Gestion des utilisateurs</h1>
+  <%# Badge indiquant le nombre total d'utilisateurs inscrits %>
+  <span class="badge bg-primary fs-6"><%= @users.total_count %> utilisateurs</span>
+</div>
+
+<%# Tableau Bootstrap listant tous les utilisateurs avec leurs informations %>
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <table class="table table-hover align-middle mb-0">
+      <%# En-têtes des colonnes du tableau %>
+      <thead class="table-dark">
+        <tr>
+          <th>#</th>            <%# Identifiant unique de l'utilisateur en base %>
+          <th>Nom complet</th>  <%# Prénom + Nom de l'utilisateur %>
+          <th>E-mail</th>       <%# Adresse e-mail (identifiant Devise) %>
+          <th>Statut</th>       <%# Admin ou Utilisateur standard %>
+          <th>Inscrit le</th>   <%# Date d'inscription %>
+          <th>Événements</th>   <%# Nombre d'événements créés par cet utilisateur %>
+          <th>Actions</th>      <%# Boutons d'action (voir, modifier, supprimer) %>
+        </tr>
+      </thead>
+      <tbody>
+        <%# Itère sur tous les utilisateurs paginés (20 par page via Kaminari) %>
+        <% @users.each do |user| %>
+          <tr>
+            <%# Affiche l'ID numérique de l'utilisateur en base de données %>
+            <td class="text-muted small">#<%= user.id %></td>
+
+            <%# Nom complet cliquable menant vers la fiche détaillée de l'utilisateur %>
+            <td>
+              <%= link_to user.full_name, admin_user_path(user), class: "fw-semibold text-decoration-none" %>
+            </td>
+
+            <%# Adresse e-mail de l'utilisateur %>
+            <td><%= user.email %></td>
+
+            <%# Badge coloré selon le statut (admin = vert, utilisateur = gris) %>
+            <td>
+              <% if user.admin? %>
+                <%# Badge vert pour les administrateurs %>
+                <span class="badge bg-success">⭐ Admin</span>
+              <% else %>
+                <%# Badge gris pour les utilisateurs standard %>
+                <span class="badge bg-secondary">Utilisateur</span>
+              <% end %>
+            </td>
+
+            <%# Date d'inscription formatée en français (JJ/MM/AAAA) %>
+            <td class="small text-muted"><%= user.created_at.strftime("%d/%m/%Y") %></td>
+
+            <%# Nombre d'événements créés par cet utilisateur %>
+            <td>
+              <span class="badge bg-light text-dark border"><%= user.events.count %></span>
+            </td>
+
+            <%# Boutons d'action : Voir | Modifier | Supprimer %>
+            <td>
+              <div class="btn-group btn-group-sm" role="group">
+                <%# Bouton Voir : redirige vers la fiche détaillée de l'utilisateur %>
+                <%= link_to "Voir", admin_user_path(user), class: "btn btn-outline-primary" %>
+
+                <%# Bouton Modifier : redirige vers le formulaire d'édition %>
+                <%= link_to "Modifier", edit_admin_user_path(user), class: "btn btn-outline-warning" %>
+
+                <%# Bouton Supprimer : envoie une requête DELETE avec confirmation JS %>
+                <%# data-turbo-confirm affiche une boîte de dialogue de confirmation native %>
+                <%= link_to "Supprimer", admin_user_path(user),
+                    method: :delete,
+                    data: { turbo_method: :delete, turbo_confirm: "Êtes-vous sûr de vouloir supprimer #{user.full_name} ? Ses événements seront également supprimés." },
+                    class: "btn btn-outline-danger" %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%# Pagination Kaminari : affiche les liens de navigation entre les pages %>
+<%# N'apparaît que si le nombre d'utilisateurs dépasse 20 (per_page défini dans le controller) %>
+<div class="d-flex justify-content-center mt-4">
+  <%= paginate @users %>
+</div>

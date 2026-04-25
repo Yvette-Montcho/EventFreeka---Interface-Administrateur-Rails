@@ -1,0 +1,98 @@
+<%# app/views/admin/event_submissions/show.html.erb %>
+<%# Page de détail d'un événement en attente de validation %>
+<%# Permet à l'admin de lire tous les détails avant de prendre sa décision %>
+
+<%# Titre de l'onglet navigateur avec le titre de l'événement %>
+<% content_for :title, "#{@event.title} — Validation Admin" %>
+
+<%# Barre de navigation (breadcrumb) pour situer la page dans l'arborescence %>
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb">
+    <%# Lien vers la file de validation %>
+    <li class="breadcrumb-item"><%= link_to "Soumissions", admin_event_submissions_path %></li>
+    <%# Page courante (non cliquable) %>
+    <li class="breadcrumb-item active"><%= @event.title %></li>
+  </ol>
+</nav>
+
+<%# Disposition en deux colonnes : détails (gauche) + actions (droite) %>
+<div class="row g-4">
+
+  <%# Colonne gauche : détails complets de l'événement %>
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <%# En-tête avec titre et badge de statut actuel %>
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">📋 Détails de l'événement</span>
+        <%# Badge coloré affichant le statut actuel de l'événement %>
+        <span class="badge bg-<%= @event.status_badge_class %> fs-6">
+          <%= @event.status %>
+        </span>
+      </div>
+      <div class="card-body">
+        <%# Titre de l'événement en grand %>
+        <h2 class="h3 mb-3"><%= @event.title %></h2>
+
+        <%# Informations principales : date et lieu sur une ligne %>
+        <div class="d-flex gap-4 mb-4 text-muted">
+          <%# Date de l'événement avec icône calendrier %>
+          <span>📅 <%= @event.date&.strftime("%d %B %Y") %></span>
+          <%# Lieu de l'événement avec icône localisation %>
+          <span>📍 <%= @event.location %></span>
+        </div>
+
+        <%# Séparateur visuel entre les métadonnées et la description %>
+        <hr>
+
+        <%# Description complète de l'événement %>
+        <h5 class="fw-semibold mb-2">Description</h5>
+        <%# simple_format convertit les sauts de ligne en balises <p> %>
+        <div class="text-body lh-lg">
+          <%= simple_format @event.description %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%# Colonne droite : informations sur le créateur et actions de validation %>
+  <div class="col-lg-4">
+
+    <%# Carte : informations sur le créateur de l'événement %>
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white fw-semibold">👤 Créateur</div>
+      <div class="card-body">
+        <%# Nom complet du créateur de l'événement %>
+        <p class="mb-1 fw-semibold"><%= @event.user.full_name %></p>
+        <%# Adresse e-mail du créateur pour le contacter si nécessaire %>
+        <p class="text-muted small mb-2"><%= @event.user.email %></p>
+        <%# Date d'inscription du créateur pour évaluer son ancienneté sur la plateforme %>
+        <p class="text-muted small mb-3">
+          Inscrit le <%= @event.user.created_at.strftime("%d/%m/%Y") %>
+        </p>
+        <%# Lien vers la fiche complète de l'utilisateur dans l'espace admin %>
+        <%= link_to "Voir le profil", admin_user_path(@event.user),
+            class: "btn btn-sm btn-outline-primary" %>
+      </div>
+    </div>
+
+    <%# Carte : actions de décision pour cet événement %>
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">⚖️ Décision</div>
+      <div class="card-body">
+        <%# Texte d'explication des deux options disponibles %>
+        <p class="text-muted small">
+          Examinez l'événement et prenez votre décision. L'utilisateur recevra
+          un e-mail automatique pour être informé du résultat.
+        </p>
+
+        <%# Lien principal vers le formulaire de validation/refus %>
+        <%= link_to "⚖️ Prendre une décision", edit_admin_event_submission_path(@event),
+            class: "btn btn-warning w-100 mb-2" %>
+
+        <%# Lien de retour vers la liste des soumissions en attente %>
+        <%= link_to "← Retour à la liste", admin_event_submissions_path,
+            class: "btn btn-outline-secondary w-100" %>
+      </div>
+    </div>
+  </div>
+</div>
