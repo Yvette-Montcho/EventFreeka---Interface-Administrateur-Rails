@@ -315,5 +315,3 @@ sur le site       sur le site
 Ce projet est réalisé dans le cadre de la formation **ETP4A** - Semaine 7, Jour 5.
 
 ---
-
-*Fait avec ❤️ et Ruby on Rails*
