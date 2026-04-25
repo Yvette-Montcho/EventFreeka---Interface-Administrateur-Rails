@@ -1,4 +1,4 @@
-# 🎪 EventFreeka - Interface Administrateur Rails
+#  EventFreeka - Interface Administrateur Rails
 
 > Application Ruby on Rails avec un dashboard administrateur complet pour gérer les utilisateurs et valider les événements avant leur publication.
 
@@ -119,12 +119,12 @@ Installez ces extensions dans VS Code avant de commencer à travailler sur le pr
 
 ### Comment installer ces extensions
 
-**Méthode 1 — Via l'interface VS Code :**
+**Méthode 1 - Via l'interface VS Code :**
 1. Ouvrir VS Code
 2. Appuyer sur `Ctrl+Shift+X` pour ouvrir le panneau Extensions
 3. Rechercher le nom de l'extension et cliquer sur **Installer**
 
-**Méthode 2 — Via le terminal intégré VS Code :**
+**Méthode 2 - Via le terminal intégré VS Code :**
 ```bash
 # Installer toutes les extensions d'un coup avec la commande code
 code --install-extension Shopify.ruby-lsp
@@ -141,7 +141,7 @@ code --install-extension AnbuselvanRocky.bootstrap5-vscode
 
 ## 🚀 Installation et exécution avec VS Code
 
-### Étape 1 — Cloner le dépôt
+### Étape 1 - Cloner le dépôt
 
 ```bash
 # Cloner le projet depuis GitHub
@@ -151,7 +151,7 @@ git clone https://github.com/VOTRE_USERNAME/eventfreeka-admin-dashboard.git
 cd eventfreeka-admin-dashboard
 ```
 
-### Étape 2 — Ouvrir dans VS Code
+### Étape 2 - Ouvrir dans VS Code
 
 ```bash
 # Ouvrir le dossier dans VS Code directement depuis le terminal
@@ -160,18 +160,18 @@ code .
 
 > VS Code détecte automatiquement le projet Rails grâce à l'extension Ruby LSP.
 
-### Étape 3 — Ouvrir le terminal intégré VS Code
+### Étape 3 - Ouvrir le terminal intégré VS Code
 
 Utilisez le raccourci **`Ctrl+` `` ` ``** (backtick) pour ouvrir le terminal intégré, ou allez dans **Terminal → Nouveau terminal**.
 
-### Étape 4 — Installer les dépendances Ruby
+### Étape 4 - Installer les dépendances Ruby
 
 ```bash
 # Installe toutes les gems listées dans le Gemfile
 bundle install
 ```
 
-### Étape 5 — Configurer la base de données
+### Étape 5 - Configurer la base de données
 
 ```bash
 # Crée la base de données PostgreSQL
@@ -184,7 +184,7 @@ rails db:migrate
 rails db:seed
 ```
 
-### Étape 6 — Créer un administrateur
+### Étape 6 - Créer un administrateur
 
 Dans la console Rails, promouvez un utilisateur en admin :
 
@@ -203,7 +203,7 @@ User.create!(
 )
 ```
 
-### Étape 7 — Lancer le serveur Rails
+### Étape 7 - Lancer le serveur Rails
 
 ```bash
 # Démarrer le serveur de développement Rails (port 3000 par défaut)
@@ -212,7 +212,7 @@ rails server
 
 > Ou avec le raccourci : `rails s`
 
-### Étape 8 — Accéder à l'application
+### Étape 8 - Accéder à l'application
 
 Ouvrez votre navigateur et accédez aux URLs suivantes :
 
@@ -312,7 +312,7 @@ sur le site       sur le site
 
 ## 📄 Licence
 
-Ce projet est réalisé dans le cadre de la formation **The Hacking Project (THP)** — Semaine 7, Jour 5.
+Ce projet est réalisé dans le cadre de la formation **ETP4A** - Semaine 7, Jour 5.
 
 ---
 
